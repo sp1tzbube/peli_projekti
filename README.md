@@ -1,6 +1,11 @@
 # Ohjelmisto 2 Peliprojekti
 
-## 🎯 Peli-idea ja tavoite
+# Moomin Runner – Tie kotiin
+
+Selainpeli, jossa sankari juoksee kotiin laaksoon. Pelaaja hyppää esteiden yli,
+kyykistyy lintujen alta ja tapaa matkalla ystäviä, jotka auttavat. Mitä pidemmälle
+pääset, sitä enemmän pisteitä saat. Parhaat tulokset tallennetaan palvelimelle
+ja näytetään tulostaulukossa.
 
 ## ⚙️ Toiminnallisuudet
 
@@ -11,8 +16,9 @@
 ## 🛠 Käytetyt teknologiat
 
 - JavaScript
-- Flask
+- Flask ja Python 
 - CSS
 - HTML
+- JSON
 
 
