@@ -32,4 +32,34 @@ const player = {
     isJumping: false
 };
 
- 
+// Tämä koodi käsittelee esteitä(kivi). Otettu netistä.
+class Rock {
+    constructor(position, no0fParts, w, h) {
+        this.position = position;
+        this.no0fParts = no0fParts;
+        this.w = w;
+        this.h = h;    
+    }
+
+    draw(ctx){
+        for (let i = 0; i < this.no0fParts; i += .3 ) {
+            // Leveys ja korkeus.
+            const w = this.w / (i + 1);
+            const h = this.h / (i + 2);
+            
+            // x ja y asemat.
+            const x = this.position.x + (this.w - w) / 2;
+            const y = this.position.y + h;
+
+            ctx.beginPath();
+            ctx.rect(x, y, w, h);
+            ctx.fill();
+            ctx.closePath();
+        }
+    }
+
+    static create(x, y, w, h, no0fParts) {
+        const position = new Point2D(x, y);
+        return new Rock(position, no0fParts, w, h);
+    }
+}
