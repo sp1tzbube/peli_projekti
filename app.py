@@ -20,6 +20,17 @@ LEADERBOARD_SIZE = 10
 # Only one request at a time may read/modify the JSON file.
 file_lock = threading.Lock()
 
+# On Vercel the disk is read-only, so the same JSON data is kept in Upstash Redis.
+# Locally (no Redis variables set) the data/scores.json file is used as before.
+REDIS_KEY = "moomin:data"
+REDIS_URL = os.environ.get("UPSTASH_REDIS_REST_URL") or os.environ.get("KV_REST_API_URL")
+REDIS_TOKEN = os.environ.get("UPSTASH_REDIS_REST_TOKEN") or os.environ.get("KV_REST_API_TOKEN")
+
+redis = None
+if REDIS_URL and REDIS_TOKEN:
+    from upstash_redis import Redis
+    redis = Redis(url=REDIS_URL, token=REDIS_TOKEN)
+
 
 # ---> Data storage helpers
 # ---------------------------------------------------------------------------
@@ -30,7 +41,14 @@ def empty_data():
 
 def load_data():
     
-    #Read all game data from the JSON file. Creates the file if missing.
+    #Read all game data (from Redis on Vercel, otherwise from the JSON file).
+    if redis:
+        raw = redis.get(REDIS_KEY)
+        data = json.loads(raw) if raw else empty_data()
+        data.setdefault("players", {})
+        data.setdefault("scores", [])
+        return data
+
     if not os.path.exists(DATA_FILE):
         return empty_data()
     try:
@@ -49,6 +67,11 @@ def save_data(data):
 
     #Write data to a temporary file first, then replace the real file.
     #This way the file is never left half-written.
+    #On Vercel the data goes to Redis instead.
+
+    if redis:
+        redis.set(REDIS_KEY, json.dumps(data, ensure_ascii=False))
+        return
 
     os.makedirs(DATA_DIR, exist_ok=True)
     tmp_path = DATA_FILE + ".tmp"
