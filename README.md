@@ -7,7 +7,19 @@ kyykistyy lintujen alta ja tapaa matkalla ystäviä, jotka auttavat. Mitä pidem
 pääset, sitä enemmän pisteitä saat. Parhaat tulokset tallennetaan palvelimelle
 ja näytetään tulostaulukossa.
 
-## ⚙️ Toiminnallisuudet
+## ⚙️ Toiminnallisuudet ja ominaisuudet
+
+-Pelaajan nimen syöttäminen
+-Pelin aloittaminen
+-Hahmon automaattinen liikkuminen
+-Esteiden yli hyppääminen
+-Lintujen alta kyykistyminen
+-Pisteiden kerääminen
+-Tuloste tallentaminen
+-Parhaiden tulosten näyttäminen tulostaulukossa
+-Pelin uudelleen aloittaminen
+-Pelaajalla on kolme elämää
+-Pelin nopeus kasvaa ajan myötä
 
 ## Tiimin jäsenet
 

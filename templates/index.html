@@ -13,7 +13,7 @@
       <p class="subtitle">Tie kotiin Muumilaaksoon</p>
     </header>
 
-    <!-- ===================== START SCREEN ===================== -->
+  
     <section id="start-screen" class="screen active">
       <div class="card">
         <h2>Valmiina juoksemaan?</h2>
@@ -43,7 +43,7 @@
       </div>
     </section>
 
-    <!-- ===================== GAME SCREEN ===================== -->
+
     <section id="game-screen" class="screen">
       <div class="hud">
         <span>Pisteet: <strong id="hud-score">0</strong></span>
@@ -55,7 +55,6 @@
         <div id="pause-overlay" class="overlay hidden">Tauko – paina P</div>
       </div>
 
-      <!-- On-screen buttons for phones and tablets -->
       <div class="touch-controls">
         <button type="button" class="btn touch-btn" data-action="left">←</button>
         <button type="button" class="btn touch-btn" data-action="duck">Kyykky</button>
@@ -64,11 +63,10 @@
       </div>
     </section>
 
-    <!-- ===================== GAME OVER SCREEN ===================== -->
+    
     <section id="over-screen" class="screen">
       <div class="card">
         <h2>Peli päättyi</h2>
-        <!-- Picture: gameover.png normally, record.png after a new record (hidden if missing) -->
         <img id="gameover-img" class="gameover-img" alt=""
              src="{{ url_for('static', filename='img/gameover.png') }}"
              onerror="this.style.display='none'" onload="this.style.display=''">

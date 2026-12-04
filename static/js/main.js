@@ -1,65 +1,123 @@
 import { Game } from "./game.js";
-import { saveScore, getLeaderboard } from "./api.js";
+import { saveScore, getLeaderboard, getPlayer } from "./api.js";
+
 
 const $ = (id) => document.getElementById(id);
+
+const screens = {
+  start: $("start-screen"),
+  game: $("game-screen"),
+  over: $("over-screen"),
+};
+
+const nameInput = $("player-name");
+const playerStats = $("player-stats");
+const hudScore = $("hud-score");
+const hudLives = $("hud-lives");
+const pauseOverlay = $("pause-overlay");
+const finalScore = $("final-score");
+const resultInfo = $("result-info");
 
 let playerName = "";
 let currentScreen = "start";
 
-/** Show one screen and hide the others. */
+
+const KEY_ACTIONS = {
+  Space: "jump",
+  ArrowUp: "jump",
+  KeyW: "jump",
+  ArrowDown: "duck",
+  KeyS: "duck",
+  ArrowLeft: "left",
+  KeyA: "left",
+  ArrowRight: "right",
+  KeyD: "right",
+};
+
+
+const game = new Game($("game-canvas"), {
+  onScore: (score) => { hudScore.textContent = score; },
+  onLives: (lives) => { hudLives.textContent = "♥".repeat(Math.max(0, lives)); },
+  onGameOver: handleGameOver,
+});
+
+
 function showScreen(name) {
-  for (const screen of ["start", "game", "over"]) {
-    $(`${screen}-screen`).classList.toggle("active", screen === name);
+  for (const [key, el] of Object.entries(screens)) {
+    el.classList.toggle("active", key === name);
   }
   currentScreen = name;
 }
 
-/** Load the leaderboard from the server and show it. */
-async function showLeaderboard() {
-  const list = $("leaderboard");
-  list.innerHTML = "";
-  const entries = await getLeaderboard();
-  for (const entry of entries) {
-    const li = document.createElement("li");
-    li.textContent = `${entry.name} – ${entry.score}`; // textContent = safe
-    list.appendChild(li);
-  }
-}
-
-const game = new Game(
-  $("game-canvas"),
-  (score) => { $("score").textContent = score; },
-  async (score) => {
-    $("final-score").textContent = score;
-    showScreen("over");
-    await saveScore(playerName, score);
-  },
-);
-
 function startGame() {
+  pauseOverlay.classList.add("hidden");
   showScreen("game");
   game.start();
 }
 
-// Start form
-$("start-form").addEventListener("submit", (event) => {
-  event.preventDefault();
-  playerName = $("player-name").value.trim();
-  if (playerName) startGame();
-});
-
-$("again-btn").addEventListener("click", startGame);
-$("menu-btn").addEventListener("click", () => {
+function goToMenu() {
+  game.stop();
   showScreen("start");
-  showLeaderboard();
-});
+  refreshStartScreen();
+}
 
-// Jump with Space or Arrow Up
-document.addEventListener("keydown", (event) => {
-  if (currentScreen === "game" && (event.code === "Space" || event.code === "ArrowUp")) {
-    event.preventDefault();
-    game.jump();
+
+ 
+function renderLeaderboard(listEl, entries, highlightName = "") {
+  listEl.innerHTML = "";
+
+  if (entries.length === 0) {
+    const li = document.createElement("li");
+    li.className = "empty";
+    li.textContent = "Ei vielä tuloksia – ole ensimmäinen!";
+    listEl.appendChild(li);
+    return;
   }
-});
 
-showLeaderboard();
+  for (const entry of entries) {
+    const li = document.createElement("li");
+    li.textContent = entry.name;
+    // Names are case-insensitive on the server, so compare the same way here
+    if (entry.name.toLowerCase() === highlightName.toLowerCase()) li.classList.add("me");
+
+    const score = document.createElement("span");
+    score.textContent = entry.score;
+    li.appendChild(score);
+
+    listEl.appendChild(li);
+  }
+}
+
+async function loadLeaderboard(listEl, highlightName) {
+  try {
+    const entries = await getLeaderboard();
+    renderLeaderboard(listEl, entries, highlightName);
+  } catch (err) {
+    listEl.innerHTML = "";
+    const li = document.createElement("li");
+    li.className = "empty";
+    li.textContent = "Tulostaulukkoa ei voitu ladata.";
+    listEl.appendChild(li);
+  }
+}
+
+
+async function showPlayerStats(name) {
+  if (!name) {
+    playerStats.textContent = "";
+    return;
+  }
+  try {
+    const stats = await getPlayer(name);
+    playerStats.textContent = stats.games > 0
+      ? `Tervetuloa takaisin, ${stats.name}! Paras: ${stats.best} (${stats.games} peliä)`
+      : `Uusi pelaaja – onnea matkaan, ${stats.name}!`;
+  } catch {
+    playerStats.textContent = "";
+  }
+}
+
+function refreshStartScreen() {
+  loadLeaderboard($("leaderboard-start"), playerName);
+  showPlayerStats(playerName);
+}
