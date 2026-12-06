@@ -1,5 +1,9 @@
 # Ohjelmisto 2 Peliprojekti
 
+## Tiimin jäsenet
+
+**Dmytro Orlov, Dmitrii Stepanov, Leonid Prodanov, Tonny Wang**
+
 # Moomin Runner – Tie kotiin
 
 Selainpeli, jossa sankari juoksee kotiin laaksoon. Pelaaja hyppää esteiden yli,
