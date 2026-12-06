@@ -41,26 +41,104 @@ class Movement {
         this.height = height;
         this.groundY = groundY; 
         this.jumpPower = jumpPower;
+        this.jumpHeight = jumpHeight;
         this.gravity = gravity;
     }
 
-    // Menetelmä, jota käytetään pelaajan liikkeen päivittämiseen.
+    // Metodi, jota käytetään pelaajan liikkeen päivittämiseen.
     uptade() {
-        // Jos pelaaja hyppää,
-        // Siirrä pelaajaobjektia ylöspäin.
+        // Jos pelaaja hyppää, siirrä pelaajaobjektia ylöspäin.
         if (this.isJumping)
-            this.position.add(0, /this.jumpPower);
+            this.position.add(0, -this.jumpPower);
 
         // Jos pelaaja on saavuttanut suurimman hyppykorkeuden,
-        // Asettaa hyppäämisattribuutti epätodeksi.
+        // asettaa hyppäämisattribuutti epätodeksi.
         if (this.position.y <= this.groundY - this.jumpHeight)
             this.isJumping = false;
 
-        // Jos pelaaja ei hyppää, mutta myös ei ole maalla.
-        // Liikuta pelaaja alas. 
+        // Jos pelaaja ei hyppää, mutta ei myöskään ole maassa,
+        // siirrä pelaaja alaspäin. 
         if (!this.isJumping && !this.isGrounded())
+            this.position.add(0, this.gravity);
+
+        // Jos pelaaja on saavuttanut maanpinnan tason tai sen alapuolella,
+        // siirrä pelaaja alas.
+        if (this.position.y >= this.groundY - this.height) {
+            this.position.y = this.groundY - this.height;
+        }
+    }
+
+        // Metodi, joka käynnistää hyppymiskäyttäytymisen.
+        jump() {
+            if (this.isGrounded())
+                this.isJumping = true;
+        }
+
+        // Metodi, joka palauttaa arvon true, jos olio on maassa.
+        isGrounded() { return this.position.y == this.groundY - this.height;
     }
 }
+
+// Tämä koodiosio käsittelee törmäystä.
+
+class Collider {
+    constructor(position, w, h) {
+        this.position = position;
+        this.w = w;
+        this.h = h;
+    }
+
+    // Metodi, jolla voidaan tarkistaa, 
+    // onko törmäyskappale päällekäin toisen törmäyskappaleen kanssa.
+    overlaps(other) {
+        return this.position.x < other.position.x + other.w
+        && this.position.x + this.w > other.position.x
+        && this.position.y < other.position.y + other.h
+        && this.position.y + this.h > other.position.y;
+    }
+
+    // Metodi, joka palauttaa true, jos törmää.
+    //menee päällekkäin jonkin törmääjien luettelossa olevan kanssa.
+    overlapsWithOthers(others) {
+        for (let i = 0; i < others.length; i++)
+            if (this.overlaps(others[i]))
+                return true;
+        return false;
+    }
+}
+
+// Tämä koodiosio käsittelee pelaajaa.
+class Player {
+    constructor(position, animator, movement, collider) {
+        this.position = position;
+        this.animator = animator;
+        this.movement = movement;
+        this.collider = collider;
+    }
+
+    // Metodi, joka päivittää pelaajan liikkumisen ja animaation.
+    uptade() {
+        this.movement.uptade();
+        if (this.movement.isGrounded())
+            this.animator.uptade();
+    }
+
+    // Metodi, joka piirtää pelaaja olion.
+    draw(ctx) {
+        ctx.beginPath();
+        ctx.drawImage(
+            this.animator.getImage(),
+            this.position.x,
+            this.position.y,
+            this.position.w,
+            this.position.h
+        );
+        ctx.closePath();
+    }
+
+    
+}
+
 
 
 // Tämä koodi käsittelee esteitä(kivi). Otettu netistä.(Tämä koodi menee toiseen tiedostoon.)
