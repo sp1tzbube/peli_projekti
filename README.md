@@ -13,17 +13,17 @@ ja näytetään tulostaulukossa.
 
 ## ⚙️ Toiminnallisuudet ja ominaisuudet
 
--Pelaajan nimen syöttäminen
--Pelin aloittaminen
--Hahmon automaattinen liikkuminen
--Esteiden yli hyppääminen
--Lintujen alta kyykistyminen
--Pisteiden kerääminen
--Tuloste tallentaminen
--Parhaiden tulosten näyttäminen tulostaulukossa
--Pelin uudelleen aloittaminen
--Pelaajalla on kolme elämää
--Pelin nopeus kasvaa ajan myötä
+- Pelaajan nimen syöttäminen
+- Pelin aloittaminen
+- Hahmon automaattinen liikkuminen
+- Esteiden yli hyppääminen
+- Lintujen alta kyykistyminen
+- Pisteiden kerääminen
+- Tuloste tallentaminen
+- Parhaiden tulosten näyttäminen tulostaulukossa
+- Pelin uudelleen aloittaminen
+- Pelaajalla on kolme elämää
+- Pelin nopeus kasvaa ajan myötä
 
 ## Tiimin jäsenet
 
