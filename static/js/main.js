@@ -121,3 +121,101 @@ function refreshStartScreen() {
   loadLeaderboard($("leaderboard-start"), playerName);
   showPlayerStats(playerName);
 }
+async function handleGameOver(score) {
+  // Release all controls so nothing stays "pressed" for the next game
+  for (const action of ["jump", "duck", "left", "right"]) game.setControl(action, false);
+
+  finalScore.textContent = score;
+  resultInfo.textContent = "Tallennetaan tulosta…";
+  setGameOverPicture("gameover.png");   // sad picture by default
+  showScreen("over");
+
+  try {
+    const result = await saveScore(playerName, score);
+    if (result.newRecord) setGameOverPicture("record.png"); // happy picture for a record
+    resultInfo.textContent = result.newRecord
+      ? `Uusi oma ennätys! Sijoituksesi tulostaulukossa: #${result.rank}`
+      : `Paras tuloksesi on edelleen ${result.best} · Sijoituksesi: #${result.rank}`;
+  } catch (err) {
+    resultInfo.textContent = `Tulosta ei tallennettu: ${err.message}`;
+  }
+
+  loadLeaderboard($("leaderboard-over"), playerName);
+}
+
+function setGameOverPicture(file) {
+  const img = $("gameover-img");
+  if (!img || img.getAttribute("src").endsWith(file)) return;
+  img.src = `/static/img/${file}`;
+  // restart the "pop in" animation for the new picture
+  img.style.animation = "none";
+  void img.offsetWidth;
+  img.style.animation = "";
+}
+
+
+document.addEventListener("keydown", (event) => {
+  if (currentScreen !== "game") return;
+
+  if (event.code === "KeyP" || event.code === "Escape") {
+    const paused = game.togglePause();
+    pauseOverlay.classList.toggle("hidden", !paused);
+    return;
+  }
+
+  const action = KEY_ACTIONS[event.code];
+  if (action) {
+    event.preventDefault(); // stop Space/arrows from scrolling the page
+    game.setControl(action, true);
+  }
+});
+
+document.addEventListener("keyup", (event) => {
+  const action = KEY_ACTIONS[event.code];
+  if (action) game.setControl(action, false);
+});
+
+
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && currentScreen === "game" && game.running && !game.paused) {
+    game.togglePause();
+    pauseOverlay.classList.remove("hidden");
+  }
+});
+
+
+document.querySelectorAll(".touch-btn").forEach((btn) => {
+  const action = btn.dataset.action;
+  const press = (e) => { e.preventDefault(); game.setControl(action, true); };
+  const release = (e) => { e.preventDefault(); game.setControl(action, false); };
+
+  btn.addEventListener("pointerdown", press);
+  btn.addEventListener("pointerup", release);
+  btn.addEventListener("pointerleave", release);
+  btn.addEventListener("pointercancel", release);
+});
+
+
+$("start-form").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const name = nameInput.value.trim();
+  if (!name) return;
+  playerName = name;
+  try { localStorage.setItem("moominRunnerName", name); } catch {}
+  startGame();
+});
+
+
+nameInput.addEventListener("change", () => showPlayerStats(nameInput.value.trim()));
+
+$("again-btn").addEventListener("click", startGame);
+$("menu-btn").addEventListener("click", goToMenu);
+
+
+try {
+  playerName = localStorage.getItem("moominRunnerName") || "";
+} catch {
+  playerName = "";
+}
+nameInput.value = playerName;
+refreshStartScreen();
