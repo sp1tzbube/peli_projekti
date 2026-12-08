@@ -1,16 +1,28 @@
-/** Save the result of a game. */
-export async function saveScore(name, score) {
-  const response = await fetch("/api/score", {
-    method: "POST",
+async function request(url, options = {}) {
+  const response = await fetch(url, {
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ name, score }),
+    ...options,
   });
-  return response.json();
+
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(data.error || `Palvelinvirhe (${response.status})`);
+  }
+  return data;
 }
 
-/** Get the top 10 results. */
+export function saveScore(name, score) {
+  return request("/api/score", {
+    method: "POST",
+    body: JSON.stringify({ name, score }),
+  });
+}
+
 export async function getLeaderboard() {
-  const response = await fetch("/api/leaderboard");
-  const data = await response.json();
+  const data = await request("/api/leaderboard");
   return data.leaderboard;
+}
+
+export function getPlayer(name) {
+  return request(`/api/player/${encodeURIComponent(name)}`);
 }
