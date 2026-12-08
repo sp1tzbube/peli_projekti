@@ -1,3 +1,6 @@
+import { Player } from "./player.js";
+import { Obstacles } from "./obstacles.js";
+
 const WIDTH = 900;
 const HEIGHT = 300;
 const GROUND_Y = 255;
