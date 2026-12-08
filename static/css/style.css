@@ -42,7 +42,6 @@ body {
   font-size: clamp(1.8rem, 5vw, 2.6rem);
   color: var(--accent-dark);
 }
-<<<<<<< HEAD
 
 .subtitle {
   margin: 4px 0 0;
@@ -50,8 +49,6 @@ body {
 }
 
 /* ---------- Screens (only one visible at a time) ---------- */
-=======
->>>>>>> b1d83bc25da08606eb08da56cdbf4349179016dc
 .screen {
   display: none;
 }
