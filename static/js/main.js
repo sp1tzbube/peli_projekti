@@ -77,7 +77,7 @@ function renderLeaderboard(listEl, entries, highlightName = "") {
   for (const entry of entries) {
     const li = document.createElement("li");
     li.textContent = entry.name;
-    // Names are case-insensitive on the server, so compare the same way here
+  
     if (entry.name.toLowerCase() === highlightName.toLowerCase()) li.classList.add("me");
 
     const score = document.createElement("span");
@@ -122,7 +122,6 @@ function refreshStartScreen() {
   showPlayerStats(playerName);
 }
 async function handleGameOver(score) {
-  // Release all controls so nothing stays "pressed" for the next game
   for (const action of ["jump", "duck", "left", "right"]) game.setControl(action, false);
 
   finalScore.textContent = score;
@@ -165,7 +164,7 @@ document.addEventListener("keydown", (event) => {
 
   const action = KEY_ACTIONS[event.code];
   if (action) {
-    event.preventDefault(); // stop Space/arrows from scrolling the page
+    event.preventDefault();
     game.setControl(action, true);
   }
 });
