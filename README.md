@@ -25,10 +25,6 @@ ja näytetään tulostaulukossa.
 - Pelaajalla on kolme elämää
 - Pelin nopeus kasvaa ajan myötä
 
-## Tiimin jäsenet
-
-**Dmytro Orlov, Dmitrii Stepanov, Leonid Prodanov, Tonny Wang**
-
 ## 🛠 Käytetyt teknologiat
 
 - JavaScript
