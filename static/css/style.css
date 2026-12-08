@@ -15,8 +15,6 @@ body {
 h1 {
   color: #2c5f80;
 }
-
-/* Only the active screen is visible */
 .screen {
   display: none;
 }
