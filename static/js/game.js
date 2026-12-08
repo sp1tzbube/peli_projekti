@@ -5,43 +5,64 @@ const WIDTH = 900;
 const HEIGHT = 300;
 const GROUND_Y = 255;
 
-const GRAVITY = 2400;        // px/s²
-const JUMP_VELOCITY = -800;  // px/s
-const SPEED = 380;           // world scroll speed, px/s
+const START_SPEED = 250;
+const MAX_SPEED = 600;
+const ACCELERATION = 4;
+const MAX_LIVES = 3;
+const INVULNERABLE_TIME = 1.5;
 
 export class Game {
- 
-  constructor(canvas, onScore, onGameOver) {
+
+  constructor(canvas, callbacks) {
     this.ctx = canvas.getContext("2d");
-    this.onScore = onScore;
-    this.onGameOver = onGameOver;
+    this.callbacks = callbacks;
+    this.player = new Player(GROUND_Y);
+    this.obstacles = new Obstacles(WIDTH, GROUND_Y);
+    this.controls = { jump: false, duck: false, left: false, right: false };
     this.running = false;
+    this.paused = false;
     this.loop = this.loop.bind(this);
   }
 
-  /** Start a new game. */
   start() {
-    this.player = { x: 80, y: GROUND_Y - 50, w: 36, h: 50, vy: 0, onGround: true };
-    this.rocks = [];
+    this.player.reset();
+    this.obstacles.reset();
+    this.controls = { jump: false, duck: false, left: false, right: false };
+    this.time = 0;
     this.distance = 0;
     this.score = 0;
-    this.nextRock = 500;      // pixels until the next rock
+    this.lives = MAX_LIVES;
+    this.invulnerable = 0;
     this.running = true;
+    this.paused = false;
     this.lastFrame = performance.now();
+    this.callbacks.onScore(0);
+    this.callbacks.onLives(this.lives);
     requestAnimationFrame(this.loop);
   }
 
-  /** Called when the jump key is pressed. */
-  jump() {
-    if (this.running && this.player.onGround) {
-      this.player.vy = JUMP_VELOCITY;
-      this.player.onGround = false;
-    }
+  setControl(action, pressed) {
+    if (!(action in this.controls)) return;
+    if (action === "jump" && !pressed) this.player.releaseJump();
+    this.controls[action] = pressed;
   }
 
-  /** Main loop: update and draw about 60 times per second. */
+  togglePause() {
+    if (!this.running) return false;
+    this.paused = !this.paused;
+    if (!this.paused) {
+      this.lastFrame = performance.now();
+      requestAnimationFrame(this.loop);
+    }
+    return this.paused;
+  }
+
+  stop() {
+    this.running = false;
+  }
+
   loop(now) {
-    if (!this.running) return;
+    if (!this.running || this.paused) return;
     const dt = Math.min((now - this.lastFrame) / 1000, 0.05);
     this.lastFrame = now;
 
@@ -51,43 +72,37 @@ export class Game {
     if (this.running) requestAnimationFrame(this.loop);
   }
 
+  get speed() {
+    return Math.min(MAX_SPEED, START_SPEED + ACCELERATION * this.time);
+  }
+
   update(dt) {
-    // Score grows with distance
-    this.distance += SPEED * dt;
+    this.time += dt;
+    const speed = this.speed;
+
+    this.distance += speed * dt;
     const newScore = Math.floor(this.distance / 10);
     if (newScore !== this.score) {
       this.score = newScore;
-      this.onScore(this.score);
+      this.callbacks.onScore(this.score);
     }
 
-    // Player physics: gravity + landing on the ground
-    const p = this.player;
-    p.vy += GRAVITY * dt;
-    p.y += p.vy * dt;
-    if (p.y + p.h >= GROUND_Y) {
-      p.y = GROUND_Y - p.h;
-      p.vy = 0;
-      p.onGround = true;
+    this.player.update(dt, this.controls);
+    this.obstacles.update(dt, speed, this.score);
+
+    if (this.invulnerable > 0) {
+      this.invulnerable -= dt;
+      return;
     }
 
-    // Create new rocks
-    this.nextRock -= SPEED * dt;
-    if (this.nextRock <= 0) {
-      const h = 25 + Math.random() * 15;
-      this.rocks.push({ x: WIDTH, y: GROUND_Y - h, w: 30, h });
-      this.nextRock = 350 + Math.random() * 400;
-    }
-
-    // Move rocks and remove the ones that left the screen
-    for (const r of this.rocks) r.x -= SPEED * dt;
-    this.rocks = this.rocks.filter((r) => r.x + r.w > 0);
-
-    // Collision -> game over
-    for (const r of this.rocks) {
-      if (p.x < r.x + r.w && p.x + p.w > r.x && p.y < r.y + r.h && p.y + p.h > r.y) {
+    if (this.obstacles.takeHit(this.player.box)) {
+      this.lives -= 1;
+      this.callbacks.onLives(this.lives);
+      if (this.lives <= 0) {
         this.running = false;
-        this.onGameOver(this.score);
-        return;
+        this.callbacks.onGameOver(this.score);
+      } else {
+        this.invulnerable = INVULNERABLE_TIME;
       }
     }
   }
@@ -95,18 +110,16 @@ export class Game {
   draw() {
     const ctx = this.ctx;
 
-    // Sky and ground
     ctx.fillStyle = "#cfe8f6";
     ctx.fillRect(0, 0, WIDTH, HEIGHT);
     ctx.fillStyle = "#7cb36b";
     ctx.fillRect(0, GROUND_Y, WIDTH, HEIGHT - GROUND_Y);
 
-    // Player (placeholder rectangle)
-    ctx.fillStyle = "#3a7ca5";
-    ctx.fillRect(this.player.x, this.player.y, this.player.w, this.player.h);
+    this.obstacles.draw(ctx);
 
-    // Rocks
-    ctx.fillStyle = "#8a8f94";
-    for (const r of this.rocks) ctx.fillRect(r.x, r.y, r.w, r.h);
+    ctx.save();
+    if (this.invulnerable > 0) ctx.globalAlpha = 0.5;
+    this.player.draw(ctx, this.distance);
+    ctx.restore();
   }
 }
