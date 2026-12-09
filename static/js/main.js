@@ -131,7 +131,7 @@ async function handleGameOver(score) {
 
   try {
     const result = await saveScore(playerName, score);
-    if (result.newRecord) setGameOverPicture("record.png"); // happy picture for a record
+    if (result.newRecord) setGameOverPicture("record.png"); 
     resultInfo.textContent = result.newRecord
       ? `Uusi oma ennätys! Sijoituksesi tulostaulukossa: #${result.rank}`
       : `Paras tuloksesi on edelleen ${result.best} · Sijoituksesi: #${result.rank}`;
@@ -146,7 +146,6 @@ function setGameOverPicture(file) {
   const img = $("gameover-img");
   if (!img || img.getAttribute("src").endsWith(file)) return;
   img.src = `/static/img/${file}`;
-  // restart the "pop in" animation for the new picture
   img.style.animation = "none";
   void img.offsetWidth;
   img.style.animation = "";
