@@ -19,7 +19,7 @@ const HITBOX_INSET = {
   rock:   { top: 0.1,  side: 0.05 },
   pillar: { top: 0.3,  side: 0.15 },
   bird:   { top: 0.15, side: 0.1 },
-  groke:  { top: 0.1,  side: 0.15 },
+  groke:  { top: 0.15, side: 0.2 },
   stinky: { top: 0.25, side: 0.15 },
 };
 
@@ -104,7 +104,7 @@ export class Obstacles {
       const w = this.widthFor(sprite, h, randomInt(28, 42));
       this.list.push({ type, sprite, x, y: g - h, w, h });
     } else if (type === "pillar") {
-      const count = randomInt(1, 3);
+      const count = randomInt(1, score >= 500 ? 3 : 2);
       const h = this.images.pillar.ready ? 66 : 52;
       const w = this.widthFor("pillar", h, 22);
       for (let i = 0; i < count; i++) {
@@ -115,7 +115,7 @@ export class Obstacles {
       const w = this.widthFor("stinky1", h, 44);
       this.list.push({ type, x, y: g - h, w, h, anim: 0, passed: false });
     } else if (type === "groke") {
-      const h = 66;
+      const h = 60;
       const w = this.widthFor("groke", h, 50);
       this.list.push({ type, sprite: "groke", x, y: g - h, w, h });
     } else {

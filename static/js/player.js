@@ -162,16 +162,15 @@ const JUMP_POWER = 8;                  // Movement: montako pikseliä ylös joka
 // Movement mittaa hypyn korkeuden maasta (groundY), ei pelaajan päästä.
 // Siksi 166 = noin 110 px hyppy + pelaajan korkeus 56 px.
 
-const JUMP_HEIGHT = 166;               // Movement: korkein kohta maasta laskettuna
+const JUMP_HEIGHT = 196;               // Movement: korkein kohta maasta laskettuna (140 px hyppy + pelaajan korkeus 56 px)
 const GRAVITY = 6;                     // Movement: montako pikseliä alas joka kuvassa
 const MOVE_SPEED = 260;                // liike sivuille (px/s)
 const MIN_X = 30;
 const MAX_X = 320;
 const STAND_SIZE = { w: 40, h: 56 };   // osuma-alue seistessä
 const DUCK_SIZE = { w: 52, h: 30 };    // osuma-alue kyykyssä
-const RISE_SMOOTHING = 0.2;    // hyppy hidastuu ennen korkeinta kohtaa
-const FALL_ACCEL = 0.6;         // putoamisnopeus kasvaa joka kuvassa
-const MAX_FALL_SPEED = 14;      // suurin putoamisnopeus
+const REAL_GRAVITY = 2400;      // painovoima px/s² (hyppy lasketaan ajan mukaan, ei kuvien)
+const FAST_FALL_EXTRA = 3000;   // lisäpainovoima, kun kyykistyy ilmassa
 const FRAMES_PER_IMAGE = 6;            // Animator: kuva vaihtuu joka 6. kuvassa (~10 kertaa sekunnissa)
 
 // LISÄTTY: sijainti. Movement kutsuu metodia add(), Collider käyttää x ja y,
@@ -288,7 +287,7 @@ class MoominPlayer {
 
         // Pehmeä hyppykaari: Movement liikkuu aina samalla nopeudella, joten ilman tätä
         // pelaaja pysähtyy korkeimmassa kohdassa kuin osuisi kattoon.
-        this.smoothJump(controls.duck);
+        this.smoothJump(controls.duck, dt);
 
         // Yllä olevan Player-luokan päivitys (liike + animaatio)
         this.player.uptade();
@@ -301,19 +300,22 @@ class MoominPlayer {
         this.syncPositions();
     }
 
-    // Muuttaa Movementin nopeuksia joka kuvassa:
-    // ylös mennessä nopeus pienenee lähellä huippua, alas tullessa nopeus kasvaa.
-    smoothJump(ducking) {
+    // Muuttaa Movementin nopeuksia joka kuvassa oikean fysiikan mukaan.
+    // Nopeus lasketaan sekunneissa (dt), joten hyppy on yhtä pitkä
+    // 60 Hz:n ja 144 Hz:n näytöllä. Ylös mennessä nopeus pienenee huippua kohti,
+    // alas tullessa nopeus kasvaa.
+    smoothJump(ducking, dt) {
         if (this.movement.isJumping) {
             const top = this.groundY - JUMP_HEIGHT;
-            const left = this.position.y - top;
-            this.movement.jumpPower = Math.max(3, Math.min(JUMP_POWER * 1.6, left * RISE_SMOOTHING));
-            this.movement.gravity = FALL_ACCEL;
+            const left = Math.max(0, this.position.y - top);
+            const speedUp = Math.sqrt(2 * REAL_GRAVITY * left);
+            this.movement.jumpPower = Math.max(1, speedUp * dt);
+            this.movement.gravity = 0;
             this.fallSpeed = 0;
         } else if (!this.movement.isGrounded()) {
-            const accel = ducking ? FALL_ACCEL * 3 : FALL_ACCEL;
-            this.fallSpeed = Math.min(MAX_FALL_SPEED, this.fallSpeed + accel);
-            this.movement.gravity = this.fallSpeed;
+            const g = ducking ? REAL_GRAVITY + FAST_FALL_EXTRA : REAL_GRAVITY;
+            this.fallSpeed += g * dt;
+            this.movement.gravity = this.fallSpeed * dt;
         } else {
             this.fallSpeed = 0;
         }
