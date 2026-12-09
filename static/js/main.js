@@ -126,29 +126,51 @@ async function handleGameOver(score) {
 
   finalScore.textContent = score;
   resultInfo.textContent = "Tallennetaan tulosta…";
-  setGameOverPicture("gameover.png");   // sad picture by default
+  hideGameOverPicture();   // kuva näytetään vasta, kun tiedetään tulos
   showScreen("over");
 
   try {
     const result = await saveScore(playerName, score);
-    if (result.newRecord) setGameOverPicture("record.png"); 
+    setGameOverPicture(result.newRecord ? "record.png" : "gameover.png");
     resultInfo.textContent = result.newRecord
       ? `Uusi oma ennätys! Sijoituksesi tulostaulukossa: #${result.rank}`
       : `Paras tuloksesi on edelleen ${result.best} · Sijoituksesi: #${result.rank}`;
   } catch (err) {
+    setGameOverPicture("gameover.png");
     resultInfo.textContent = `Tulosta ei tallennettu: ${err.message}`;
   }
 
   loadLeaderboard($("leaderboard-over"), playerName);
 }
 
+function hideGameOverPicture() {
+  const img = $("gameover-img");
+  if (img) img.style.visibility = "hidden";
+}
+
+// Molemmat kuvat ladataan heti, jotta ne ovat valmiina pelin lopussa.
+for (const file of ["gameover.png", "record.png"]) {
+  new Image().src = `/static/img/${file}`;
+}
+
+// Näyttää yhden kuvan: surullinen tai iloinen (uusi ennätys).
+// Kuva tulee näkyviin vasta, kun uusi kuva on latautunut, joten vanha kuva ei vilahda.
 function setGameOverPicture(file) {
   const img = $("gameover-img");
-  if (!img || img.getAttribute("src").endsWith(file)) return;
+  if (!img) return;
+  let shown = false;
+  const show = () => {
+    if (shown) return;
+    shown = true;
+    img.style.display = "";
+    img.style.visibility = "visible";
+    img.style.animation = "none";
+    void img.offsetWidth;
+    img.style.animation = "";
+  };
+  img.onload = show;
   img.src = `/static/img/${file}`;
-  img.style.animation = "none";
-  void img.offsetWidth;
-  img.style.animation = "";
+  if (img.complete && img.naturalWidth > 0) show();
 }
 
 
