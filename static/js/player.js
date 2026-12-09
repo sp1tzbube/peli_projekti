@@ -169,6 +169,9 @@ const MIN_X = 30;
 const MAX_X = 320;
 const STAND_SIZE = { w: 40, h: 56 };   // osuma-alue seistessä
 const DUCK_SIZE = { w: 52, h: 30 };    // osuma-alue kyykyssä
+const RISE_SMOOTHING = 0.2;    // hyppy hidastuu ennen korkeinta kohtaa
+const FALL_ACCEL = 0.6;         // putoamisnopeus kasvaa joka kuvassa
+const MAX_FALL_SPEED = 14;      // suurin putoamisnopeus
 const FRAMES_PER_IMAGE = 6;            // Animator: kuva vaihtuu joka 6. kuvassa (~10 kertaa sekunnissa)
 
 // LISÄTTY: sijainti. Movement kutsuu metodia add(), Collider käyttää x ja y,
@@ -245,6 +248,7 @@ class MoominPlayer {
         this.x = 80;                 // osuma-alueen vasen reuna
         this.size = size;
         this.ducking = false;
+        this.fallSpeed = 0;
 
         // Piirtopaikka (Movement liikuttaa tätä ylös ja alas).
         this.position = new Point2D(this.x, this.groundY - size.h, size.w, size.h);
@@ -282,6 +286,10 @@ class MoominPlayer {
         // Kyykky ilmassa: hyppy loppuu ja pelaaja alkaa pudota
         if (controls.duck && !this.movement.isGrounded()) this.movement.isJumping = false;
 
+        // Pehmeä hyppykaari: Movement liikkuu aina samalla nopeudella, joten ilman tätä
+        // pelaaja pysähtyy korkeimmassa kohdassa kuin osuisi kattoon.
+        this.smoothJump(controls.duck);
+
         // Yllä olevan Player-luokan päivitys (liike + animaatio)
         this.player.uptade();
 
@@ -291,6 +299,24 @@ class MoominPlayer {
         else this.animator.pose = "run";
 
         this.syncPositions();
+    }
+
+    // Muuttaa Movementin nopeuksia joka kuvassa:
+    // ylös mennessä nopeus pienenee lähellä huippua, alas tullessa nopeus kasvaa.
+    smoothJump(ducking) {
+        if (this.movement.isJumping) {
+            const top = this.groundY - JUMP_HEIGHT;
+            const left = this.position.y - top;
+            this.movement.jumpPower = Math.max(3, Math.min(JUMP_POWER * 1.6, left * RISE_SMOOTHING));
+            this.movement.gravity = FALL_ACCEL;
+            this.fallSpeed = 0;
+        } else if (!this.movement.isGrounded()) {
+            const accel = ducking ? FALL_ACCEL * 3 : FALL_ACCEL;
+            this.fallSpeed = Math.min(MAX_FALL_SPEED, this.fallSpeed + accel);
+            this.movement.gravity = this.fallSpeed;
+        } else {
+            this.fallSpeed = 0;
+        }
     }
 
     // Hyppynäppäin päästettiin irti: hyppy jää matalammaksi,
