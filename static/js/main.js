@@ -148,16 +148,29 @@ function hideGameOverPicture() {
   if (img) img.style.visibility = "hidden";
 }
 
+// Molemmat kuvat ladataan heti, jotta ne ovat valmiina pelin lopussa.
+for (const file of ["gameover.png", "record.png"]) {
+  new Image().src = `/static/img/${file}`;
+}
+
 // Näyttää yhden kuvan: surullinen tai iloinen (uusi ennätys).
+// Kuva tulee näkyviin vasta, kun uusi kuva on latautunut, joten vanha kuva ei vilahda.
 function setGameOverPicture(file) {
   const img = $("gameover-img");
   if (!img) return;
+  let shown = false;
+  const show = () => {
+    if (shown) return;
+    shown = true;
+    img.style.display = "";
+    img.style.visibility = "visible";
+    img.style.animation = "none";
+    void img.offsetWidth;
+    img.style.animation = "";
+  };
+  img.onload = show;
   img.src = `/static/img/${file}`;
-  img.style.visibility = "visible";
-  // restart the "pop in" animation for the new picture
-  img.style.animation = "none";
-  void img.offsetWidth;
-  img.style.animation = "";
+  if (img.complete && img.naturalWidth > 0) show();
 }
 
 
