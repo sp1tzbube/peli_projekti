@@ -1,9 +1,10 @@
+// Tuodaan peliluokka ja API-funktiot
 import { Game } from "./game.js";
 import { saveScore, getLeaderboard, getPlayer } from "./api.js";
 
 
 const $ = (id) => document.getElementById(id);
-
+// Pelin kolme eri näkymää
 const screens = {
   start: $("start-screen"),
   game: $("game-screen"),
